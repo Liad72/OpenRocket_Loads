@@ -195,22 +195,22 @@ Q = ORSimu.(<span class="string">"Dynamic Pressure (Pa)"</span>)(rowindex);
 </pre>
 <h2 id="13">Body Aerodynamic Forces</h2>
 <p>
-<img vspace="5" hspace="5" src="Aerodynamic_Forces.PNG" alt="" /> </p>
+<img width="521" height="363" alt="Aerodynamic_Forces" src="https://github.com/user-attachments/assets/4ce18641-0f3c-451c-8395-7e8b05982c86" /> </p>
 <p>Image from "Development of an Open Source model rocket simulation software" by Sampo Niskanen, pg 15.</p>
 <p>
 <b>Body Aligned Normal Forces (N)</b>
 </p>
 <p>
-<img src="OpenRocketSimulationCalcs_eq02922349710917828537.png" alt="$$N = C_{N\alpha} * \alpha * q * A_{ref}$$" style="width:145px;height:15px;" /></p>
+<img width="217" height="23" alt="OpenRocketSimulationCalcs_eq02922349710917828537" src="https://github.com/user-attachments/assets/7fea3af3-6428-41c0-b3d5-12d28e59d4b0" /></p>
 <p>Where:</p>
 <p>
-<img src="OpenRocketSimulationCalcs_eq16806939135775581339.png" alt="$C_{N\alpha}$" style="width:26px;height:13px;" /> = Coefficient of normal force per angle of attack (\frac{1}{rad})</p>
+<img width="39" height="19" alt="OpenRocketSimulationCalcs_Copy_eq16806939135775581339" src="https://github.com/user-attachments/assets/9c0245c7-0607-4acd-bc84-e60ec125f1ec" /> = Coefficient of normal force per angle of attack (\frac{1}{rad})</p>
 <p>
-<img src="OpenRocketSimulationCalcs_eq00988259845630519888.png" alt="$\alpha$" style="width:9px;height:7px;" /> = Angle of attack (rad)</p>
+<img width="13" height="11" alt="OpenRocketSimulationCalcs_Copy_eq00988259845630519888" src="https://github.com/user-attachments/assets/2a5b757d-7d81-40b4-9a72-99de34d3329e" /> = Angle of attack (rad)</p>
 <p>
-<img src="OpenRocketSimulationCalcs_eq08880433698436706605.png" alt="$q$" style="width:7px;height:10px;" /> = Dynamic pressure (Pa)</p>
+<img width="10" height="15" alt="OpenRocketSimulationCalcs_Copy_eq08880433698436706605" src="https://github.com/user-attachments/assets/6d8fd459-4c1c-45cd-99ee-a4e8d5d420f8" /> = Dynamic pressure (Pa)</p>
 <p>
-<img src="OpenRocketSimulationCalcs_eq01955806243614069371.png" alt="$A_{ref}$" style="width:27px;height:15px;" /> = Rocket reference area (m)</p>
+<img width="40" height="23" alt="OpenRocketSimulationCalcs_Copy_eq01955806243614069371" src="https://github.com/user-attachments/assets/59000b35-d576-4486-8d60-500200aff136" /> = Rocket reference area (m)</p>
 <pre class="codeinput">C1 = Q * ORSimu.(<span class="string">"Reference area (m²)"</span>)(rowindex) *<span class="keyword">...</span>
     AoA;
 
@@ -224,16 +224,16 @@ Fins_N = ORCompAoA.(<span class="string">"CNα (Fins) (​)"</span>)(AoA_index) 
 <b>Body Aligned Axial Drag Forces (N)</b>
 </p>
 <p>
-<img src="OpenRocketSimulationCalcs_eq01114829372544938442.png" alt="$$D_A = C_D * q * A_{ref} * \cos{\alpha}$$" style="width:167px;height:15px;" /></p>
+<img width="251" height="23" alt="OpenRocketSimulationCalcs_Copy_eq01114829372544938442" src="https://github.com/user-attachments/assets/6d2e076b-0ddd-4a17-94eb-d3c61b966c26" /></p>
 <p>Where:</p>
 <p>
-<img src="OpenRocketSimulationCalcs_eq15347956483154149077.png" alt="$C_D$" style="width:18px;height:13px;" /> = Coefficient of drag ()</p>
+<img width="27" height="19" alt="OpenRocketSimulationCalcs_Copy_eq15347956483154149077" src="https://github.com/user-attachments/assets/3b1eb20f-4b9f-4a37-89ac-492c2504bd5c" /> = Coefficient of drag ()</p>
 <p>
-<img src="OpenRocketSimulationCalcs_eq00988259845630519888.png" alt="$\alpha$" style="width:9px;height:7px;" /> = Angle of attack (rad)</p>
+<img width="13" height="11" alt="OpenRocketSimulationCalcs_Copy_eq00988259845630519888" src="https://github.com/user-attachments/assets/4349eee6-0d2a-4fa2-a0c7-2726079f4af9" /> = Angle of attack (rad)</p>
 <p>
-<img src="OpenRocketSimulationCalcs_eq08880433698436706605.png" alt="$q$" style="width:7px;height:10px;" /> = Dynamic pressure (Pa)</p>
+<img width="10" height="15" alt="OpenRocketSimulationCalcs_Copy_eq08880433698436706605" src="https://github.com/user-attachments/assets/c495fa9d-93f9-452a-a1e8-dce76200625e" /> = Dynamic pressure (Pa)</p>
 <p>
-<img src="OpenRocketSimulationCalcs_eq01955806243614069371.png" alt="$A_{ref}$" style="width:27px;height:15px;" /> = Rocket reference area (m)</p>
+<img width="40" height="23" alt="OpenRocketSimulationCalcs_Copy_eq01955806243614069371" src="https://github.com/user-attachments/assets/9fffbad5-5b13-4209-9a54-21281a272dae" /> = Rocket reference area (m)</p>
 <pre class="codeinput">C2 = Q * ORSimu.(<span class="string">"Reference area (m²)"</span>)(rowindex) *<span class="keyword">...</span>
     cos(AoA);
 
