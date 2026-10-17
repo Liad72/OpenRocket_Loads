@@ -1,28 +1,31 @@
 clc
 clear
-%% OpenRocket Rocket Loads Calculations MATLAB Script
+%% OpenRocket Rocket Load Calculation MATLAB Script
 %% Script Description
-% Grabs data from OpenRocket simulations to find the aerodynamic forces
-% acting on the body. Utilizing this, along side with data on each of the
-% components, such as mass, CG and CP locations, the script finds and plots
-% the axial, shear and bending moment loads at a certain points of 
-% interest during free flight.
+% Grabs data from OpenRocket to find the aerodynamic forces acting on the
+% body. Utilizing this, along side with data on each of the components,
+% such as mass, CG and CP locations, the script finds and plots the axial,
+% shear and bending moment loads at a certain points of interest during
+% flight.
 %
 % *Assumptions:*
 %
+% * Only for times between Launch and Recovery Deployment
+% * 2-Dimensional Analysis
 % * Treats forces as acting on points, i.e. center of gravity (CG) for
 % inertial loads or center of pressure (CP) for aerodynamic loads.
-% * Rocket is treated as a free-free beam to find shear and bending loads.
+% * Rocket is treated as a free-free beam 
+
 
 %% Script Requirements
 % Currently requires four data imports from OpenRocket.
 %%
-% *Set OpenRocket units set to base metric unts* 
+% *Set OpenRocket units to base metric units* 
 % 
 % <<Units.PNG>>
 % 
 % 1. *"ORSimu" is a Simulation .csv Export using base metric units with
-% additional expressions "Dynamic Pressure" and "Q * AoA" included.* 
+% additional custom expressions "Dynamic Pressure" and "Q * AoA" included.* 
 % 
 %%
 % 
@@ -36,19 +39,19 @@ clear
 % <<SimuExport.PNG>>
 % 
 %
-% 2. *"ORCompAoA is a Component Analysis .csv Export of Variables "CP", "C_Na",
-% "Total C_D" with body components selected. X axis is configured to
-% "Angle of Attack" with Minimum set to "0.00" , Maximum set to "3.14",
+% 2. *"ORCompAoA is a Component Analysis .csv Export of Variables "CP",
+% "C_Na", "Total C_D" with body components selected. X axis is configured
+% to "Angle of Attack" with Minimum set to "0.00" , Maximum set to "3.14",
 % and Step size set to "0.01" rad.*
 %
 % 
 % <<CompM.PNG>>
 % 
 %
-% 3. *"ORCompM is a Component Analysis .csv Export of Variables "CP", "C_Na",
-% "Total C_D" with body components selected. X axis is configured to
-% "Mach Number" with Minimum set to "0.00", Maximum set to "3.000",
-% and Step size set to "0.001".*
+% 3. *"ORCompM is a Component Analysis .csv export of variables "CP",
+% "C_Na", "Total C_D" with body components selected. X axis is configured
+% to "Mach Number" with Minimum set to "0.00", Maximum set to "3.000", and
+% Step size set to "0.001".*
 %
 % 
 % <<CompAoA.PNG>>
@@ -65,72 +68,87 @@ clear
 % <<CompExcel.PNG>>
 % 
 %% Data Imports
-ORSimu = readtable("ORSimu_K1103.csv", ...
+ORSimu = readtable("ORSimu_K695.csv", ...
     VariableNamingRule="preserve");
-ORCompAoA = readtable("ORCompAoA_K1103.csv", ...
+ORCompAoA = readtable("ORCompAoA_K695.csv", ...
     VariableNamingRule="preserve");
-ORCompM = readtable("ORCompM_K1103.csv", ...
+ORCompM = readtable("ORCompM_K695.csv", ...
     VariableNamingRule="preserve");
-ORComp = readtable("ORComp_K1103.xlsx", ...
+ORComp = readtable("ORComp_K695.xlsx", ...
     VariableNamingRule="preserve");
 
-%% Removing NaN rows from Simulation Data
-
+% Removing NaN rows from Simulation Data
 ORSimu = rmmissing(ORSimu);
 
 %% Rocket Image from OpenRocket
 %
-% <<TestRocket.png>>
+% <<OR_rocket.png>>
 %
 %% Rocket Parameters User Input
-% Script currently requires the below variables to be manually inputed in
+% Script currently requires the below variables to be manually inputted in
 % order to function.
 
 % Length of rocket (m)
-L_rocket = 1.17;
+L_rocket = 1.35;
 
 % Length of Motor (m)
-L_motor = 0.401;
+L_motor = 0.41;
 
 % Motor Name
-Name_motor = "K1103X";
+Name_motor = "K695R";
 
-%% Call Function to find Angular Acceleration through Pitch Rate
-R = FindAngularAcceleration(ORSimu);
+%% Find Angular Acceleration around Pitch Axis
 
-%% Loadings at Maximum Parameter Value
-% Finds Maximum Parameter value and corresponding row index in ORSimu
-% table. Then finds Mach # and Angle of Attack at that corresponding time.
+% Grab Moment of Inertia around Pitch Axis
+momentOfInertia = ORSimu{:,"Longitudinal moment of inertia (kg·m²)"};
 
-% Parameter: Dynamic Pressure x Angle of Attack (Q * AoA (Pa))
-% [Maxvalue, Maxvalueindex] = maxk(ORSimu.("Q * AoA (Pa)"),1);
+% Compute aerodynamic pitching moment coefficient
+pitchMomentCoefficient = ORSimu{:,"Pitch moment coefficient (​)"};
+dynamicPressure = ORSimu{:,"Dynamic Pressure (Pa)"};
+referenceLength = ORSimu{:,"Reference length (m)"};
+referenceArea = ORSimu{:,"Reference area (m²)"};
 
-simusz = size(ORSimu);
-for i = 1:simusz(1,1)
-Maxvalueindex = i;
+aerodynamicMoment = pitchMomentCoefficient .* dynamicPressure .* ...
+    referenceLength .* referenceArea;
 
-% Mach # at max parameter value
+% Compute angular acceleration from the pitching moment and inertia
+R = aerodynamicMoment ./ momentOfInertia;
 
-M_maxvalue = ORSimu.("Mach number (​)")(Maxvalueindex);
+
+%% Loading at a Row Index
+% Finds a row index in ORSimu table.Then finds Mach # and 
+% Angle of Attack at that corresponding row index.
+
+% *Uncomment to find row index at some max parameter value. Such as 
+% "Total acceleration (m/s²)", "Dynamic Pressure (Pa)", or "Q * AoA (Pa)"
+[Value, rowindex] = maxk(ORSimu.("Q * AoA (Pa)"),1);
+
+
+% Uncomment to manually set row index
+% rowindex = 328;
+
+% Mach # at row index
+
+Mach = ORSimu.("Mach number (​)")(rowindex);
 
 % Mach Numbers in ORCompM table go from 0 to 3.00 in steps of 0.001.
 % To find the row index for a mach number then, index = (Mach# * 1000) + 1
 
-M_index = int16((M_maxvalue * 1000) + 1);
+M_index = int16((Mach * 1000) + 1);
 
-% Angle of Attack at max parameter value
-AoA_value = ORSimu.("Angle of attack (rad)")(Maxvalueindex);
+% Angle of Attack at row index
+AoA = ORSimu.("Angle of attack (rad)")(rowindex);
 
 % Angle of Attack (rad) in ORCompAoA table go from 0 to 3.14 in steps
 % of 0.01. To find the row index for an angle of attack then, index = 
 % (AoA * 100) + 1
 
-AoA_valuerounded = round(AoA_value,2);
+AoA_valuerounded = round(AoA,2);
 AoA_index = int16((AoA_valuerounded * 100) + 1);
 
 
 % Dynamic Pressure at max parameter value (Pa)
-Q_maxvalue = ORSimu.("Dynamic Pressure (Pa)")(Maxvalueindex);
+Q = ORSimu.("Dynamic Pressure (Pa)")(rowindex);
 
 %% Body Aerodynamic Forces
 %%
@@ -141,7 +159,7 @@ Q_maxvalue = ORSimu.("Dynamic Pressure (Pa)")(Maxvalueindex);
 % software" by Sampo Niskanen, pg 15.
 
 %%
-% *Body Normal Forces (N)* 
+% *Body Aligned Normal Forces (N)* 
 % 
 % $$N = C_{N\alpha} * \alpha * q * A_{ref}$$
 % 
@@ -157,16 +175,17 @@ Q_maxvalue = ORSimu.("Dynamic Pressure (Pa)")(Maxvalueindex);
 % $A_{ref}$  = Rocket reference area (m)
 %
 
-C1 = Q_maxvalue * ORSimu.("Reference area (m²)")(Maxvalueindex) *...
-    AoA_value;
+C1 = Q * ORSimu.("Reference area (m²)")(rowindex) *...
+    AoA;
 
 Nosecone_N = ORCompAoA.("CNα (Nose Cone) (​)")(AoA_index) * C1;
 GantrySection_N = ORCompAoA.("CNα (Gantry Section) (​)")(AoA_index) * C1;
 MotorSection_N = ORCompAoA.("CNα (Motor Section) (​)")(AoA_index) * C1;
-Fins_N = ORCompAoA.("CNα (Trapezoidal Fin Set) (​)")(AoA_index) * C1;
+RecoverySection_N = ORCompAoA.("CNα (Recovery Section) (​)")(AoA_index)* C1;
+Fins_N = ORCompAoA.("CNα (Fins) (​)")(AoA_index) * C1;
 
 %% 
-% *Body Axial Drag Forces (N)*
+% *Body Aligned Axial Drag Forces (N)*
 % 
 % $$D_A = C_D * q * A_{ref} * \cos{\alpha}$$
 % 
@@ -181,17 +200,19 @@ Fins_N = ORCompAoA.("CNα (Trapezoidal Fin Set) (​)")(AoA_index) * C1;
 % $A_{ref}$  = Rocket reference area (m)
 %
 
-C2 = Q_maxvalue * ORSimu.("Reference area (m²)")(Maxvalueindex) *...
-    cos(AoA_value);
+C2 = Q * ORSimu.("Reference area (m²)")(rowindex) *...
+    cos(AoA);
 
 Nosecone_D = ORCompM.("Total CD (Nose Cone) (​)")(M_index) * C2;
 GantrySection_D = ORCompM.("Total CD (Gantry Section) (​)")(M_index) * C2;
 MotorSection_D = ORCompM.("Total CD (Motor Section) (​)")(M_index) * C2;
-Fins_D = ORCompM.("Total CD (Trapezoidal Fin Set) (​)")(M_index) * C2;
+RecoverySection_D = ORCompM.("Total CD (Recovery Section) (​)")(M_index)*C2;
+Fins_D = ORCompM.("Total CD (Fins) (​)")(M_index) * C2;
 
 %%
 % Make sure to include all rocket body sections when adapting the code for 
 % another rocket.
+
 %% Body Components Center of Pressures
 % Measured from rocket tip (m) in OpenRocket
 
@@ -199,26 +220,26 @@ Fins_D = ORCompM.("Total CD (Trapezoidal Fin Set) (​)")(M_index) * C2;
 Nosecone_CP = ORCompAoA.("CP (Nose Cone) (m)")(AoA_index);
 
 % Changes with Mach # in OpenRocket
-Fins_CP = ORCompM.("CP (Trapezoidal Fin Set) (m)")(M_index);
+Fins_CP = ORCompM.("CP (Fins) (m)")(M_index);
 
 
-
-% Cylindrical Body Components have a Center of Pressures in the same
-% location as their Center of Gravities
+% Cylindrical Body Components have a Center of Pressure in the same
+% location as their Center of Gravity
 
 %% Basic Info Table
 
 % Table Creation
 BasicInfo = table(ORComp{:,"Component"},ORComp{:,"Aggregate Mass (kg)"},...
-    ORComp{:,"Aggregate CG Loactaion (m)"}, ...
+    ORComp{:,"Aggregate CG Location (m)"}, ...
     VariableNames = ["Component" "Mass (kg)" "Force Application (m)"]);
-% First column are all the components of the rocket, second cloumn are the
+
+% First column are all the components of the rocket, second column are the
 % aggregate masses of each component. Third column are the center of
-% gravities of each component, these are the locations where inertial
+% gravity of each component, these are the locations where inertial
 % loads will act.
 
 
-% Adding Center of Pressure of Nosecone and Fins to table as seperate
+% Adding Center of Pressure of Nosecone and Fins to table as separate
 % components. Then adding rocket tip and bottom locations.
 
 tabledataaddtion = {'Rocket Tip' 0 0; 'Nosecone CP' 0 Nosecone_CP;...
@@ -231,20 +252,22 @@ BasicInfo(end+1,:) = tabledataaddtion(4,:);
 
 
 % Change measuring from rocket tip to measuring from rocket bottom
-BasicInfo{:,"Force Application (m)"} = L_rocket - BasicInfo{:,"Force Application (m)"};
+BasicInfo{:,"Force Application (m)"} = L_rocket - ...
+    BasicInfo{:,"Force Application (m)"};
 
 % Correcting Motor CG using change in overall rocket CG from t = 0
 % to t = max parameter value time
 CGchange = ORSimu.("CG location (m)")(1) - ...
-    ORSimu.("CG location (m)")(Maxvalueindex);
+    ORSimu.("CG location (m)")(rowindex);
 
 % Correcting Motor CG
 BasicInfo{BasicInfo.Component == Name_motor,"Force Application (m)"} = ...
-    BasicInfo{BasicInfo.Component == Name_motor,"Force Application (m)"} - CGchange;
+    BasicInfo{BasicInfo.Component == Name_motor,"Force Application (m)"}...
+    - CGchange;
 
 % Correcting Motor Mass
 BasicInfo{BasicInfo.Component == Name_motor,"Mass (kg)"} = ...
-    ORSimu.("Motor mass (kg)")(Maxvalueindex);
+    ORSimu.("Motor mass (kg)")(rowindex);
 
 % Sorting Force Application column from least to greatest
 % (Rocket Bottom to Rocket Tip)
@@ -252,8 +275,8 @@ BasicInfo = sortrows(BasicInfo,"Force Application (m)","ascend");
 
 %% Basic Info Table Print
 
-% disp('Basic Info Table')
-% disp(BasicInfo)
+disp('Basic Info Table')
+disp(BasicInfo)
 
 %% Axial Loads Table Setup
 
@@ -265,7 +288,8 @@ sz_T(1,2) = sz_T(1,2) + 5;
 
 % Axial Table Column Names
 axialload_columnNames = [BasicInfo.Properties.VariableNames{1} ...
-    BasicInfo.Properties.VariableNames{2} BasicInfo.Properties.VariableNames{3}...
+    BasicInfo.Properties.VariableNames{2} ...
+    BasicInfo.Properties.VariableNames{3}...
     "Axial Inertial Load (N)" "Axial Air Load (N)" "Thrust (N)"...
     "Combined Load" "Running Axial Load (N)"];
 
@@ -280,7 +304,7 @@ AxialLoads(:,1:3) = BasicInfo(:,1:3);
 % Adding an extra row for Thrust Force Application. Assumed to be acting 
 % on forward end of motor / aft end of a motor bulkhead.
 
-AxialLoadsaddition = {"Motor Thrust" 0 L_motor 0 0 0 0 0};
+AxialLoadsaddition = {"Motor Thrust" 0 0 0 0 0 0 0};
 
 AxialLoads(end + 1,:) = AxialLoadsaddition;
 
@@ -297,7 +321,7 @@ AxialLoads{AxialLoads.Component == 'Gantry Section',"Axial Air Load (N)"...
 AxialLoads{AxialLoads.Component == 'Motor Section',"Axial Air Load (N)"...
     } = MotorSection_D;
 
-% Sorting Force Appliction column from least to greatest
+% Sorting Force Application column from least to greatest
 % (Rocket Bottom to Rocket Tip)
 AxialLoads = sortrows(AxialLoads,"Force Application (m)","ascend");
 
@@ -319,15 +343,16 @@ AxialLoads = sortrows(AxialLoads,"Force Application (m)","ascend");
 %
 
 
-a_x = ((ORSimu.("Thrust (N)")(Maxvalueindex)) - ...
+a_x = ((ORSimu.("Thrust (N)")(rowindex)) - ...
     sum(AxialLoads.("Axial Air Load (N)"))) / ...
-    ORSimu.("Mass (kg)")(Maxvalueindex);
+    ORSimu.("Mass (kg)")(rowindex);
 
 AxialLoads{:,"Axial Inertial Load (N)"} = AxialLoads{:,"Mass (kg)"} * a_x;
 
 % Inserting Thrust at max value into Motor Thrust Component Row
 AxialLoads{AxialLoads.Component == "Motor Thrust","Thrust (N)"} = ...
-    ORSimu.("Thrust (N)")(Maxvalueindex);
+    ORSimu.("Thrust (N)")(rowindex);
+
 %%
 % *Calculating Combined Axial Load* 
 %
@@ -342,6 +367,7 @@ AxialLoads{AxialLoads.Component == "Motor Thrust","Thrust (N)"} = ...
 AxialLoads{:,"Combined Load"} = ...
     AxialLoads{:,"Axial Air Load (N)"} + ...
     AxialLoads{:,"Axial Inertial Load (N)"} - AxialLoads{:,"Thrust (N)"};
+
 %%
 % *Calculating Running Axial Load* 
 %
@@ -355,18 +381,19 @@ end
 
 %% Axial Loads Table Print
 
-% disp('Axial Loads Table')
-% disp(AxialLoads(:,["Component" "Mass (kg)" "Force Application (m)" ...
-%     "Axial Inertial Load (N)" "Axial Air Load (N)"]))
-% disp('Continued...')
-% disp(AxialLoads(:,["Component" "Thrust (N)" "Combined Load" ...
-%     "Running Axial Load (N)"]))
+disp('Axial Loads Table')
+disp(AxialLoads(:,["Component" "Mass (kg)" "Force Application (m)" ...
+    "Axial Inertial Load (N)" "Axial Air Load (N)"]))
+disp('Continued...')
+disp(AxialLoads(:,["Component" "Thrust (N)" "Combined Load" ...
+    "Running Axial Load (N)"]))
 
 %% Shear and Bending Loads Table Setup
 
 % Shear Bending Table Column Names
 shearbendingloads_columnNames = [BasicInfo.Properties.VariableNames{1}...
-    BasicInfo.Properties.VariableNames{2} BasicInfo.Properties.VariableNames{3}...
+    BasicInfo.Properties.VariableNames{2} ...
+    BasicInfo.Properties.VariableNames{3}...
     "Normal Inertial Load (N)" "Rotational Inertial Load (N)"...
     "Normal Air Load (N)" "Combined Load" "Total Shear Load (N)" ...
     "Bending Moment (N m)"];
@@ -409,32 +436,17 @@ ShearBendingLoads{ShearBendingLoads.Component == 'Motor Section',...
 %
 
 a_y = sum(ShearBendingLoads.("Normal Air Load (N)")) / ...
-    ORSimu.("Mass (kg)")(Maxvalueindex);
+    ORSimu.("Mass (kg)")(rowindex);
+
 %%
 % $$F_{y,inertial} = a_y*m_i$$
 %
 ShearBendingLoads{:,"Normal Inertial Load (N)"} = ...
     ShearBendingLoads{:,"Mass (kg)"} * a_y;
+
 %%
 % *Calculating Rotational Inertial Load* 
-%
-% Rotational Pitch Accelertaion (Finding derivative of pitch rate data 
-% using 2-Point Central Difference)
-%
-% $$f'(i) = \frac{f(i+1) - f(i-1)}{2*h}$$
-%
 
-
-
-% R = (ORSimu.("Pitch rate (rad/s)")(Maxvalueindex + 1) -...
-%     ORSimu.("Pitch rate (rad/s)")(Maxvalueindex)) / ...
-%     (ORSimu.("# Time (s)")(Maxvalueindex + 1) - ... 
-%     ORSimu.("# Time (s)")(Maxvalueindex));
-
-%%
-% Rocket CG Loaction Measured from bottom of rocket
-Rocket_CG = L_rocket - ORSimu.("CG location (m)")(Maxvalueindex);
-%%
 % Rotational Inertial Force:
 %
 % $$F_R = R * m_i * (x_{CG} - x_i)$$ 
@@ -449,13 +461,14 @@ Rocket_CG = L_rocket - ORSimu.("CG location (m)")(Maxvalueindex);
 %
 % $x_i$  = Item mass position measured from rocket bottom (m)
 
+% Rocket CG Location Measured from bottom of rocket
+Rocket_CG = L_rocket - ORSimu.("CG location (m)")(rowindex);
+
 ShearBendingLoads{:,"Rotational Inertial Load (N)"} = ...
-    (Rocket_CG - ...
-    ShearBendingLoads{:,"Force Application (m)"}) ...
-    .* ShearBendingLoads{:,"Mass (kg)"} * R(i);
-
-
-
+    -ShearBendingLoads{:,"Mass (kg)"} * ...
+    R(rowindex) .* ...
+    (ShearBendingLoads{:,"Force Application (m)"} - Rocket_CG);
+  
 %%
 % *Calculating Combined Loads* 
 %
@@ -463,18 +476,14 @@ ShearBendingLoads{:,"Rotational Inertial Load (N)"} = ...
 % 
 % $$F_{y,combined} = F_{y,aero} - F_{y,inertial} - F_R$$
 % 
-% Ineritial forces oppose aerodynamic forces, while rotaional inertial 
-% forces direction depend on the location and direction of angular
-% acceleration
+% Inertial forces oppose aerodynamic forces, while rotational inertial 
+% forces direction depends on the direction of angular acceleration
 
 ShearBendingLoads{:,"Combined Load"} = ShearBendingLoads...
     {:,"Normal Air Load (N)"} - ShearBendingLoads...
     {:,"Normal Inertial Load (N)"} - ShearBendingLoads...
     {:,"Rotational Inertial Load (N)"};
 
-u = zeros(17,1);
-v = ShearBendingLoads{:,"Combined Load"};
-% feather(u,v,'r')
 %%
 % *Calculating Total Shear* 
 %
@@ -491,94 +500,82 @@ end
 % Finds the bending moment at each by taking the area under the shear 
 % loads plot using MATLAB function cumtrapz
 
-C_m = ORSimu.("Pitch moment coefficient (​)")(Maxvalueindex);
-C_N = ORSimu.("Normal force coefficient (​)")(Maxvalueindex);
-
-M_CG = ORSimu.("Pitch moment coefficient (​)")(Maxvalueindex) *...
-    ORSimu.("Dynamic Pressure (Pa)")(Maxvalueindex) * ...
-    ORSimu.("Reference length (m)")(Maxvalueindex) * ...
-    ORSimu.("Reference area (m²)")(Maxvalueindex);
-
-X_CP = ORSimu.("CP location (m)")(Maxvalueindex);
-X_CG = ORSimu.("CG location (m)")(Maxvalueindex);
-
-N_AC = ORSimu.("Normal force coefficient (​)")(Maxvalueindex) * ...
-    ORSimu.("Dynamic Pressure (Pa)")(Maxvalueindex) * ...
-    ORSimu.("Reference area (m²)")(Maxvalueindex);
-
-X = (M_CG * (1.35 - X_CG)) / N_AC;
-
 ShearBendingLoads{:,"Bending Moment (N m)"} = ...
 cumtrapz(ShearBendingLoads{:,"Force Application (m)"}, ...
 ShearBendingLoads{:,"Total Shear Load (N)"});
 
-
-
-
 %% Shear & Bending Moments Loads Table Print 
 
-% disp('Shear & Bending Moments Loads Table')
-% disp(ShearBendingLoads(:,["Component" "Mass (kg)" ...
-%     "Force Application (m)" "Normal Inertial Load (N)"]))
-% disp('Continued...')
-% disp(ShearBendingLoads(:,["Component" "Rotational Inertial Load (N)" ...
-%     "Normal Air Load (N)" "Combined Load"]))
-% disp('Continued...')
-% disp(ShearBendingLoads(:,["Component" "Total Shear Load (N)" ...
-%     "Bending Moment (N m)"]))
+disp('Shear & Bending Moments Loads Table')
+disp(ShearBendingLoads(:,["Component" "Mass (kg)" ...
+    "Force Application (m)" "Normal Inertial Load (N)"]))
+disp('Continued...')
+disp(ShearBendingLoads(:,["Component" "Rotational Inertial Load (N)" ...
+    "Normal Air Load (N)" "Combined Load"]))
+disp('Continued...')
+disp(ShearBendingLoads(:,["Component" "Total Shear Load (N)" ...
+    "Bending Moment (N m)"]))
 
 %% Plotting
 % Plots for Axial, Shear, and Bending Loads. 
 
-% % Axial Loads 
-% figure(Name="Axial Load Diagram")
-% stairs(AxialLoads,"Force Application (m)","Running Axial Load (N)",...
-%     "LineWidth",1,"Marker",'*',"Color",'k')
-% xlabel('Distance from Rocket Bottom (m)')
-% title('Axial Loads')
-% grid on
-% 
-% % Shear Loads
-% figure(Name="Shear Diagram")
-% stairs(ShearBendingLoads,"Force Application (m)","Total Shear Load (N)",...
-%     "LineWidth",1,"Marker","*","Color",'r')
-% xlabel('Distance from Rocket Bottom (m)')
-% title('Shear Loads')
-% grid on
-% 
-% % Bending Moments
-% figure(Name="Bending Moment Diagram")
-% plot(ShearBendingLoads,"Force Application (m)","Bending Moment (N m)",...
-%     "LineWidth",1,"Marker","*","Color",'b')
-% xlabel('Distance from Rocket Bottom (m)')
-% title('Bending Moment Loads')
-% grid on
+% Axial Loads 
+figure(Name="Axial Load Diagram")
+stairs(AxialLoads,"Force Application (m)","Running Axial Load (N)",...
+    "LineWidth",1,"Marker",'*',"Color",'k')
+xlabel('Distance from Rocket Bottom (m)')
+title('Axial Loads')
+yline(0)
+xline(0)
+grid on
 
+% Shear Loads
+figure(Name="Shear Diagram")
+stairs(ShearBendingLoads,"Force Application (m)","Total Shear Load (N)",...
+    "LineWidth",1,"Marker","*","Color",'r')
+xlabel('Distance from Rocket Bottom (m)')
+title('Shear Loads')
+yline(0)
+xline(0)
+grid on
 
+% Bending Moments
+figure(Name="Bending Moment Diagram")
+plot(ShearBendingLoads,"Force Application (m)","Bending Moment (N m)",...
+    "LineWidth",1,"Marker","*","Color",'b')
+xlabel('Distance from Rocket Bottom (m)')
+title('Bending Moment Loads')
+yline(0)
+xline(0)
+grid on
+
+%% Center Rod Sizing
 %% Minimum Center Rod Sizing
 
-% Axial Force (N) on Gantry Aft Bulkhead
-P = abs(AxialLoads.("Running Axial Load (N)")(10));
+% Axial Force (N) at location
+P = abs(AxialLoads{AxialLoads.Component == 'Central Rod', ...
+"Running Axial Load (N)"});
 
-% Bending Moment (N m) on Gantry Aft Bulkhead
-M = abs(ShearBendingLoads.("Bending Moment (N m)")(9));
+% Bending Moment (N m) at location
+M = abs(ShearBendingLoads{ShearBendingLoads.Component == 'Central Rod',...
+    "Bending Moment (N m)"});
 
 % Material Yield Stress (Pa)
 % Aluminum 6061-T6
 o = 240E6;
 
-% Polynomial Constants
+% Polynomial Coefficients
 
 a = (pi*o)/4;
 b = 0;
 c = -P;
 d = -8*M;
 
-p = [a b c d];
+poly = [a b c d];
 
 % Solving for Polynomial Roots
 % Finds Minimum Diameter for stress at material's yield strength(m)
-sol = roots(p); % m
+sol = roots(poly); % m
 
 % Removing Imaginary Numbers
 D = sol(sol==real(sol));
@@ -596,9 +593,9 @@ D_i = D * 39.37008;
 Stress = ((4*P)/(pi*D^2)) + ((32*M)/(pi*D^3)); 
 
 % Pascals to psi
-% Stress_i = Stress * 0.0001450377;
-% fprintf("Minimum diameter for an Aluminum 6061-T6 center rod " + ...
-%     "for a FS = 1: %.4f m (%.4f in.)\n",D,D_i);
+Stress_i = Stress * 0.0001450377;
+fprintf("Minimum diameter for an Aluminum 6061-T6 center rod " + ...
+    "for a FS = 1: %.4f m (%.4f in.)\n",D,D_i);
 
 
 %% Factor of Safety vs Rod Diameter plot
@@ -617,40 +614,13 @@ S = ((4*P)./(pi.*(dia_m).^2)) + ((32*M)./(pi.*(dia_m).^3));
 
 FS = o./S;
 
-% figure(Name="Factor of Safety vs. Rod Diameter")
-% plot(dia,FS,'Marker','o')
-% ylabel('Factor of Safety');
-% xlabel('Diameter (in)');
-% set(gca,'xtick',0.125:0.125:1)
-% title('Factor of Safety vs. Rod Diameter')
-% grid on
-
-
-f(i) = FS(1,3);
-t(i) = ORSimu.("# Time (s)")(Maxvalueindex);
-
-
-
-end
-
-[minFoS, imin] = min(f); 
-xmin = t(imin);
-fprintf("Minimum FoS: %.2f",minFoS)
-
-figure(Name="Rod Factor of Safety vs. Time")
-hold on
-plot(t,f)
-xline(0.193,'-',"Launch off Rod",Color= 'b')
-xline(1.66,'-', "Motor Burnout",Color= 'b')
-xline(17.863,'-',"Apogee",Color= 'b')
-xline(18.863,'-',"Recovery Deployment",Color= 'b')
-ylabel('FoS')
-xlabel('Time from lift off (s)')
-title('Rod Factor of Safety vs. Time')
+figure(Name="Factor of Safety vs. Rod Diameter")
+plot(dia,FS,'Marker','o')
+ylabel('Factor of Safety');
+xlabel('Diameter (in)');
+set(gca,'xtick',0.125:0.125:1)
+title('Factor of Safety vs. Rod Diameter')
 grid on
 
-s = scatter(xmin,minFoS);
-s.DataTipTemplate.DataTipRows = s.DataTipTemplate.DataTipRows(1:2);
-s.DataTipTemplate.DataTipRows(end+1) = ...
-    dataTipTextRow("", repmat("Minimum Value", size(10)));
-datatip(s);
+
+
