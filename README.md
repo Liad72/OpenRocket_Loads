@@ -1,4 +1,12 @@
-[OpenRocketSimulationCalcs.html](https://github.com/user-attachments/files/33609266/OpenRocketSimulationCalcs.html)
+[OpenRocketSimulationCalcs.html](https://github.com/user-attachments/files/33609413/OpenRocketSimulationCalcs.html)
+<img width="470" height="320" alt="CompM" src="https://github.com/user-attachments/assets/4e51486a-0ef3-42a2-83bb-ac2408a85f0e" />
+<img width="476" height="279" alt="CompExcel" src="https://github.com/user-attachments/assets/354b57b9-7d2f-4c3d-9b6a-0dc29c1408b7" />
+<img width="471" height="321" alt="CompAoA" src="https://github.com/user-attachments/assets/bd7ff833-3c15-4536-a5ec-eda3c57bbc13" />
+<img width="470" height="320" alt="Comp" src="https://github.com/user-attachments/assets/d1675789-ba03-4907-aa0c-2e92642386df" />
+<img width="521" height="363" alt="Aerodynamic_Forces" src="https://github.com/user-attachments/assets/c98228be-cd49-4b4d-8bae-9a00f045a4ca" />
+<img width="300" height="154" alt="Expression2" src="https://github.com/user-attachments/assets/6791f7c7-8de8-477c-a7b1-f588080bcef7" />
+<img width="302" height="155" alt="Expression1" src="https://github.com/user-attachments/assets/1ecbab05-a730-4e5c-a0cd-ea4cd94b98f0" />
+
 <!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"><html xmlns="http://www.w3.org/1999/xhtml" data-mw-follows-matlab-theme="false"><head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
 <!--
