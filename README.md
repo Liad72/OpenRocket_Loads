@@ -25,9 +25,7 @@
 <li>
 <a href="#11">Find Angular Acceleration around Pitch Axis</a>
 </li>
-<li>
-<a href="#12">Loading at a Row Index</a>
-</li>
+
 <li>
 <a href="#13">Body Aerodynamic Forces</a>
 </li>
@@ -158,39 +156,7 @@ aerodynamicMoment = pitchMomentCoefficient .* dynamicPressure .* <span class="ke
 <span class="comment">% Compute angular acceleration from the pitching moment and inertia</span>
 R = aerodynamicMoment ./ momentOfInertia;
 </pre>
-<h2 id="12">Loading at a Row Index</h2>
-<p>Finds a row index in ORSimu table.Then finds Mach # and Angle of Attack at that corresponding row index.</p>
-<pre class="codeinput"><span class="comment">% *Uncomment to find row index at some max parameter value. Such as</span>
-<span class="comment">% "Total acceleration (m/s²)", "Dynamic Pressure (Pa)", or "Q * AoA (Pa)"</span>
-[Value, rowindex] = maxk(ORSimu.(<span class="string">"Q * AoA (Pa)"</span>),1);
 
-
-<span class="comment">% Uncomment to manually set row index</span>
-<span class="comment">% rowindex = 328;</span>
-
-<span class="comment">% Mach # at row index</span>
-
-Mach = ORSimu.(<span class="string">"Mach number (​)"</span>)(rowindex);
-
-<span class="comment">% Mach Numbers in ORCompM table go from 0 to 3.00 in steps of 0.001.</span>
-<span class="comment">% To find the row index for a mach number then, index = (Mach# * 1000) + 1</span>
-
-M_index = int16((Mach * 1000) + 1);
-
-<span class="comment">% Angle of Attack at row index</span>
-AoA = ORSimu.(<span class="string">"Angle of attack (rad)"</span>)(rowindex);
-
-<span class="comment">% Angle of Attack (rad) in ORCompAoA table go from 0 to 3.14 in steps</span>
-<span class="comment">% of 0.01. To find the row index for an angle of attack then, index =</span>
-<span class="comment">% (AoA * 100) + 1</span>
-
-AoA_valuerounded = round(AoA,2);
-AoA_index = int16((AoA_valuerounded * 100) + 1);
-
-
-<span class="comment">% Dynamic Pressure at max parameter value (Pa)</span>
-Q = ORSimu.(<span class="string">"Dynamic Pressure (Pa)"</span>)(rowindex);
-</pre>
 <h2 id="13">Body Aerodynamic Forces</h2>
 <p>
 <img width="521" height="363" alt="Aerodynamic_Forces" src="https://github.com/user-attachments/assets/4ce18641-0f3c-451c-8395-7e8b05982c86" /> </p>
