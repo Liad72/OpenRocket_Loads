@@ -1,12 +1,3 @@
-[OpenRocketSimulationCalcs.html](https://github.com/user-attachments/files/33609413/OpenRocketSimulationCalcs.html)
-<img width="470" height="320" alt="CompM" src="https://github.com/user-attachments/assets/4e51486a-0ef3-42a2-83bb-ac2408a85f0e" />
-<img width="476" height="279" alt="CompExcel" src="https://github.com/user-attachments/assets/354b57b9-7d2f-4c3d-9b6a-0dc29c1408b7" />
-<img width="471" height="321" alt="CompAoA" src="https://github.com/user-attachments/assets/bd7ff833-3c15-4536-a5ec-eda3c57bbc13" />
-<img width="470" height="320" alt="Comp" src="https://github.com/user-attachments/assets/d1675789-ba03-4907-aa0c-2e92642386df" />
-<img width="521" height="363" alt="Aerodynamic_Forces" src="https://github.com/user-attachments/assets/c98228be-cd49-4b4d-8bae-9a00f045a4ca" />
-<img width="300" height="154" alt="Expression2" src="https://github.com/user-attachments/assets/6791f7c7-8de8-477c-a7b1-f588080bcef7" />
-<img width="302" height="155" alt="Expression1" src="https://github.com/user-attachments/assets/1ecbab05-a730-4e5c-a0cd-ea4cd94b98f0" />
-
 </head>
 <body class="mw-theme-light" style="zoom: 100%;">
 <div class="content">
@@ -104,28 +95,28 @@ clear
 <b>Set OpenRocket units to base metric units</b>
 </p>
 <p>
-<img vspace="5" hspace="5" src="Units.PNG" alt="" /> </p>
+<img width="333" height="307" alt="Units" src="https://github.com/user-attachments/assets/59230c6d-d11a-44df-bb2d-3504fddfe22c" /> </p>
 <p>1. <b>"ORSimu" is a Simulation .csv Export using base metric units with additional custom expressions "Dynamic Pressure" and "Q * AoA" included.</b>
 </p>
 <p>
-<img vspace="5" hspace="5" src="Expression1.PNG" alt="" /> </p>
+<img width="302" height="155" alt="Expression1" src="https://github.com/user-attachments/assets/b3021bbf-e647-4100-9e7c-c14ffee5cccf" /> </p>
 <p>
-<img vspace="5" hspace="5" src="Expression2.PNG" alt="" /> </p>
+<img width="300" height="154" alt="Expression2" src="https://github.com/user-attachments/assets/41fa97c0-382d-4b77-a58c-fe452fdb3451" /> </p>
 <p>
-<img vspace="5" hspace="5" src="SimuExport.PNG" alt="" /> </p>
+<img width="476" height="352" alt="SimuExport" src="https://github.com/user-attachments/assets/0cd49c06-bc96-4e91-8325-13a200ca09d6" /> </p>
 <p>2. <b>"ORCompAoA is a Component Analysis .csv Export of Variables "CP", "C_Na", "Total C_D" with body components selected. X axis is configured to "Angle of Attack" with Minimum set to "0.00" , Maximum set to "3.14", and Step size set to "0.01" rad.</b>
 </p>
 <p>
-<img vspace="5" hspace="5" src="CompM.PNG" alt="" /> </p>
+<img width="470" height="320" alt="CompM" src="https://github.com/user-attachments/assets/33a43317-8a05-4fb1-9971-6ab8bdaaf8c1" /> </p>
 <p>3. <b>"ORCompM is a Component Analysis .csv export of variables "CP", "C_Na", "Total C_D" with body components selected. X axis is configured to "Mach Number" with Minimum set to "0.00", Maximum set to "3.000", and Step size set to "0.001".</b>
 </p>
 <p>
-<img vspace="5" hspace="5" src="CompAoA.PNG" alt="" /> </p>
+<img width="471" height="321" alt="CompAoA" src="https://github.com/user-attachments/assets/c2b5de21-59b1-479f-b297-ca49a254dd8b" /> </p>
 <p>4. <b>"ORComp" is a spreadsheet copying "Component", "Aggregate Mass (kg), "Aggregate CG Location (m)" columns from the Stability tab in the Component Analysis Window.</b> Exclude "Total Rocket" row</p>
 <p>
-<img vspace="5" hspace="5" src="Comp.PNG" alt="" /> </p>
+<img width="470" height="320" alt="Comp" src="https://github.com/user-attachments/assets/9612ba7c-864d-4ebb-a3fa-e8bb5cde611b" /> </p>
 <p>
-<img vspace="5" hspace="5" src="CompExcel.PNG" alt="" /> </p>
+<img width="476" height="279" alt="CompExcel" src="https://github.com/user-attachments/assets/b05fe8c7-7528-4a8a-b3e2-706418fb7026" /> </p>
 <h2 id="8">Data Imports</h2>
 <pre class="codeinput">ORSimu = readtable(<span class="string">"ORSimu_K695.csv"</span>, <span class="keyword">...</span>
     VariableNamingRule=<span class="string">"preserve"</span>);
@@ -141,7 +132,7 @@ ORSimu = rmmissing(ORSimu);
 </pre>
 <h2 id="9">Rocket Image from OpenRocket</h2>
 <p>
-<img vspace="5" hspace="5" src="OR_rocket.png" alt="" /> </p>
+<img width="890" height="245" alt="OR_rocket" src="https://github.com/user-attachments/assets/affa0b45-befc-40ff-a6be-423df68b88a3" /> </p>
 <h2 id="10">Rocket Parameters User Input</h2>
 <p>Script currently requires the below variables to be manually inputted in order to function.</p>
 <pre class="codeinput"><span class="comment">% Length of rocket (m)</span>
