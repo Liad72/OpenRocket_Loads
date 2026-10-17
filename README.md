@@ -72,9 +72,7 @@
 </li>
 </ul>
 </div>
-<pre class="codeinput">clc
-clear
-</pre>
+
 <h2 id="2">OpenRocket Rocket Load Calculation MATLAB Script</h2>
 <h2 id="3">Script Description</h2>
 <p>Grabs data from OpenRocket to find the aerodynamic forces acting on the body. Utilizing this, along side with data on each of the components, such as mass, CG and CP locations, the script finds and plots the axial, shear and bending moment loads at a certain points of interest during flight.</p>
