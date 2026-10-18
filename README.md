@@ -1,6 +1,3 @@
-## Contents
-
-
 # OpenRocket Rocket Load Calculation MATLAB Script
 ## Script Description
 Grabs data from OpenRocket to find the aerodynamic forces acting on the body. Utilizing this, along side with data on each of the components, such as mass, CG and CP locations, the script finds and plots the axial, shear and bending moment loads at a certain points of interest during flight.
@@ -64,8 +61,11 @@ L_motor = 0.41;
 Name_motor = <span class="string">"K695R"</span>;
 </pre>
 
-# Equations Used
+<details>
+<summary>Equations Used</summary>
+  
 ## Body Aerodynamic Forces
+
 <p>
 <img width="521" height="363" alt="Aerodynamic_Forces" src="https://github.com/user-attachments/assets/4ce18641-0f3c-451c-8395-7e8b05982c86" /> 
 </p>
@@ -73,29 +73,96 @@ Image from "Development of an Open Source model rocket simulation software" by S
 
 ### Equations Used to Find Body Axis Aligned Aerodynamic Forces
 
-**Body Aligned Normal Forces (N)**\
+**Body Aligned Normal Force (N)**\
 $$N = C_{N\alpha} * \alpha * q * A_{ref}$$
 
 Where:\
-$C_{N\alpha}$  = Coefficient of normal force per angle of attack ($frac{1}{rad}$)\
+$C_{N\alpha}$  = Coefficient of normal force per angle of attack ($\frac{1}{rad}$)\
 $\alpha$  = Angle of attack (rad)\
 $q$  = Dynamic pressure (Pa)\
 $A_{ref}$  = Rocket reference area (m)
 
-**Body Aligned Axial Drag Forces (N)**\
+**Body Aligned Axial Drag Force (N)**\
 $$D_A = C_D * q * A_{ref} * \cos{\alpha}$$
 
 Where:\
-$C_D$  = Coefficient of drag ()\
+$C_D$  = Coefficient of drag ( )\
 $\alpha$  = Angle of attack (rad)\
 $q$  = Dynamic pressure (Pa)\
 $A_{ref}$  = Rocket reference area (m)
 
 ## Axial Loads Table Calculations
-
-Calculating Axial Inertial Load
-
 **Axial Acceleration**\
-$$
-Where:
+$$a_x = \frac{(T - \Sigma F_{x,aero})}{m_{rocket}}$$
 
+Where:\
+$T$ = Thrust at row index time (N)\
+$\Sigma F_{x,aero}$  = Sum of all axial aerodynamic forces (N)\
+$m_{rocket}$  = Total rocket mass at row index time (kg)
+
+**Axial Inertial Force**\
+$$F_{x,inertial} = m_i * a_x$$
+
+Where:\
+$m_i$  = Item mass (kg)\
+$a_x$ = Axial Acceleration ($\frac{m}{s^2}$)
+
+**Calculating Combined Axial Force** 
+Sum of forces acting in the same location\
+Axial aerodynamic and inertial forces act in the same direction, while
+thrust acts in the opposite direction.
+
+$$F_{x,combined} = F_{x,aero} + F_{x,inertial} - T$$
+
+## Shear Bending Loads Table Calculations
+
+**Lateral Acceleration**\
+$$a_y = \frac{\Sigma F_{y,aero}}{m_{rocket}}$$
+
+Where:\
+$\Sigma F_{y,aero}$  = Sum of all normal aerodynamic forces (N)\
+$m_{rocket}$  = Total rocket mass at row index time (kg)
+
+**Calculating Lateral Inertial Force**\ 
+$$F_{y,inertial} = a_y*m_i$$
+
+Where:\
+$m_i$  = Item mass (kg)\
+$a_y$ = Lateral Acceleration ($\frac{m}{s^2}$)
+
+**Rotational Acceleration Around Pitch Axis**\
+$$R = \frac{M_{pitch}}{I_{pitch}}$$
+
+Where:\
+$M_{pitch}$ = Pitch Moment around Rocket CG ($N*m$)\
+$I_{pitch}$ = Moment of Inertia around pitch axis ($kg*m^2$)
+
+**Calculating Rotational Inertial Force**\
+$$F_R = m_i * R * (x_i - x_{CG})$$ 
+
+Where:\
+R = Pitch Angular Acceleration ($\frac{rad}{s^2}$)\
+$m_i$  = Item mass (kg)\
+$x_{CG}$  = Rocket CG measured from rocket bottom (m)\
+$x_i$  = Item mass CM position measured from rocket bottom (m)
+
+**Calculating Combined Lateral Force**
+
+Sum of forces acting in the same location\
+Inertial forces oppose aerodynamic forces, while rotational inertial 
+forces direction depends on the direction of angular acceleration and position of item mass relative to rocket CG
+
+$$F_{y,combined} = F_{y,aero} - F_{y,inertial} - F_R$$
+
+**Calculating Bending Moment** 
+
+Bending moment is found by taking the area under the shear loads plot using the MATLAB function cumtrapz
+
+</details>
+
+## Plotting Results
+<p>
+<img width="724" height="422" alt="OpenRocketSimulationCalcs_01" src="https://github.com/user-attachments/assets/64bee167-374c-4920-86f3-c5f688bd5f48" /> 
+<img width="724" height="422" alt="OpenRocketSimulationCalcs_02" src="https://github.com/user-attachments/assets/f2666118-81d8-4a20-8442-4ed39d1fe739" />
+<img width="724" height="422" alt="OpenRocketSimulationCalcs_03" src="https://github.com/user-attachments/assets/b4a53a36-1127-4955-a9a9-c561c6a70e24" />
+</p>
