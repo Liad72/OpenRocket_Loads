@@ -121,7 +121,7 @@ R = aerodynamicMoment ./ momentOfInertia;
 
 % *Uncomment to find row index at some max parameter value. Such as 
 % "Total acceleration (m/s²)", "Dynamic Pressure (Pa)", or "Q * AoA (Pa)"
-[Value, rowindex] = maxk(ORSimu.("Q * AoA (Pa)"),1);
+[Value, rowindex] = maxk(ORSimu.("Total acceleration (m/s²)"),1);
 
 
 % Uncomment to manually set row index
@@ -147,7 +147,7 @@ AoA_valuerounded = round(AoA,2);
 AoA_index = int16((AoA_valuerounded * 100) + 1);
 
 
-% Dynamic Pressure at max parameter value (Pa)
+% Dynamic Pressure at row index (Pa)
 Q = ORSimu.("Dynamic Pressure (Pa)")(rowindex);
 
 %% Body Aerodynamic Forces
@@ -339,7 +339,7 @@ AxialLoads = sortrows(AxialLoads,"Force Application (m)","ascend");
 %
 % $\Sigma F_{x,aero}$  = Sum of all axial aerodynamic forces (N)
 %
-% $m_{rocket}$  = Total rocket mass at time t = max parameter value (kg)
+% $m_{rocket}$  = Total rocket mass at row index time (kg)
 %
 
 
@@ -432,7 +432,7 @@ ShearBendingLoads{ShearBendingLoads.Component == 'Motor Section',...
 %
 % $\Sigma F_{y,aero}$  = Sum of all normal aerodynamic forces (N)
 %
-% $m_{rocket}$  = Total rocket mass at time t = max parameter value (kg)
+% $m_{rocket}$  = Total rocket mass at row index time kg)
 %
 
 a_y = sum(ShearBendingLoads.("Normal Air Load (N)")) / ...
@@ -449,7 +449,7 @@ ShearBendingLoads{:,"Normal Inertial Load (N)"} = ...
 
 % Rotational Inertial Force:
 %
-% $$F_R = R * m_i * (x_{CG} - x_i)$$ 
+% $$F_R = m_i * R * (x_i - x_{CG})$$ 
 %
 % Where:
 %
@@ -548,7 +548,6 @@ title('Bending Moment Loads')
 yline(0)
 xline(0)
 grid on
-
 
 
 
