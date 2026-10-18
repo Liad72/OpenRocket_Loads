@@ -5,53 +5,46 @@
 <div>
 <ul>
 <li>
-<a href="#2">OpenRocket Rocket Load Calculation MATLAB Script</a>
+<a href="#1">OpenRocket Rocket Load Calculation MATLAB Script</a>
 </li>
 <li>
-<a href="#3">Script Description</a>
+<a href="#2">Script Description</a>
 </li>
 <li>
-<a href="#4">Script Requirements</a>
-</li>
-<li>
-<a href="#8">Data Imports</a>
-</li>
-<li>
-<a href="#9">Rocket Image from OpenRocket</a>
-</li>
-<li>
-<a href="#10">Rocket Parameters User Input</a>
-</li>
-<li>
-<a href="#11">Find Angular Acceleration around Pitch Axis</a>
+<a href="#3">Script Requirements</a>
 </li>
 
 <li>
-<a href="#13">Body Aerodynamic Forces</a>
+<a href="#4">Example Rocket from OpenRocket</a>
+</li>
+<li>
+<a href="#5">Rocket Parameters User Input</a>
+</li>
+<li>
+<a href="#6">Body Aerodynamic Forces</a>
+</li>
+<li>
+<a href="#7">Axial Loads Table Calculations</a>
+</li>
+<li>
+<a href="#8">Axial Loads Table Print</a>
 </li>
 
 <li>
-<a href="#22">Axial Loads Table Calculations</a>
+<a href="#9">Shear Bending Loads Calculations</a>
 </li>
 <li>
-<a href="#26">Axial Loads Table Print</a>
-</li>
-
-<li>
-<a href="#28">Shear Bending Loads Calculations</a>
+<a href="#10">Shear &amp; Bending Moments Loads Table Print</a>
 </li>
 <li>
-<a href="#36">Shear &amp; Bending Moments Loads Table Print</a>
-</li>
-<li>
-<a href="#37">Plot Results</a>
+<a href="#11">Plot Results</a>
 </li>
 
 </ul>
 </div>
 
-<h2 id="2">OpenRocket Rocket Load Calculation MATLAB Script</h2>
-<h2 id="3">Script Description</h2>
+<h1 id="1">OpenRocket Rocket Load Calculation MATLAB Script</h1>
+<h2 id="2">Script Description</h2>
 <p>Grabs data from OpenRocket to find the aerodynamic forces acting on the body. Utilizing this, along side with data on each of the components, such as mass, CG and CP locations, the script finds and plots the axial, shear and bending moment loads at a certain points of interest during flight.</p>
 <p>
 <b>Assumptions:</b>
@@ -64,7 +57,7 @@
 <li>Rocket is treated as a free-free beam</li>
 </ul>
 </div>
-<h2 id="4">Script Requirements</h2>
+<h2 id="3">Script Requirements</h2>
 <p>Currently requires four data imports from OpenRocket.</p>
 <p>
 <b>Set OpenRocket units to base metric units</b>
@@ -92,24 +85,12 @@
 <img width="470" height="320" alt="Comp" src="https://github.com/user-attachments/assets/9612ba7c-864d-4ebb-a3fa-e8bb5cde611b" /> </p>
 <p>
 <img width="476" height="279" alt="CompExcel" src="https://github.com/user-attachments/assets/b05fe8c7-7528-4a8a-b3e2-706418fb7026" /> </p>
-<h2 id="8">Data Imports</h2>
-<pre class="codeinput">ORSimu = readtable(<span class="string">"ORSimu_K695.csv"</span>, <span class="keyword">...</span>
-    VariableNamingRule=<span class="string">"preserve"</span>);
-ORCompAoA = readtable(<span class="string">"ORCompAoA_K695.csv"</span>, <span class="keyword">...</span>
-    VariableNamingRule=<span class="string">"preserve"</span>);
-ORCompM = readtable(<span class="string">"ORCompM_K695.csv"</span>, <span class="keyword">...</span>
-    VariableNamingRule=<span class="string">"preserve"</span>);
-ORComp = readtable(<span class="string">"ORComp_K695.xlsx"</span>, <span class="keyword">...</span>
-    VariableNamingRule=<span class="string">"preserve"</span>);
 
-<span class="comment">% Removing NaN rows from Simulation Data</span>
-ORSimu = rmmissing(ORSimu);
-</pre>
-<h2 id="9">Rocket Image from OpenRocket</h2>
+<h2 id="4">Example Rocket from OpenRocket</h2>
 <p>
 <img width="890" height="245" alt="OR_rocket" src="https://github.com/user-attachments/assets/affa0b45-befc-40ff-a6be-423df68b88a3" /> </p>
-<h2 id="10">Rocket Parameters User Input</h2>
-<p>Script currently requires the below variables to be manually inputted in order to function.</p>
+<h2 id="5">Rocket Parameters User Input</h2>
+<p>Script currently requires the below variables to be manually inputted in order to function. Make sure to change these in the code</p>
 <pre class="codeinput"><span class="comment">% Length of rocket (m)</span>
 L_rocket = 1.35;
 
@@ -119,24 +100,8 @@ L_motor = 0.41;
 <span class="comment">% Motor Name</span>
 Name_motor = <span class="string">"K695R"</span>;
 </pre>
-<h2 id="11">Find Angular Acceleration around Pitch Axis</h2>
-<pre class="codeinput"><span class="comment">% Grab Moment of Inertia around Pitch Axis</span>
-momentOfInertia = ORSimu{:,<span class="string">"Longitudinal moment of inertia (kg·m²)"</span>};
 
-<span class="comment">% Compute aerodynamic pitching moment coefficient</span>
-pitchMomentCoefficient = ORSimu{:,<span class="string">"Pitch moment coefficient (​)"</span>};
-dynamicPressure = ORSimu{:,<span class="string">"Dynamic Pressure (Pa)"</span>};
-referenceLength = ORSimu{:,<span class="string">"Reference length (m)"</span>};
-referenceArea = ORSimu{:,<span class="string">"Reference area (m²)"</span>};
-
-aerodynamicMoment = pitchMomentCoefficient .* dynamicPressure .* <span class="keyword">...</span>
-    referenceLength .* referenceArea;
-
-<span class="comment">% Compute angular acceleration from the pitching moment and inertia</span>
-R = aerodynamicMoment ./ momentOfInertia;
-</pre>
-
-<h2 id="13">Body Aerodynamic Forces</h2>
+<h2 id="6">Body Aerodynamic Forces</h2>
 <p>
 <img width="521" height="363" alt="Aerodynamic_Forces" src="https://github.com/user-attachments/assets/4ce18641-0f3c-451c-8395-7e8b05982c86" /> </p>
 <p>Image from "Development of an Open Source model rocket simulation software" by Sampo Niskanen, pg 15.</p>
@@ -173,30 +138,21 @@ R = aerodynamicMoment ./ momentOfInertia;
 <p>
 <img width="40" height="23" alt="OpenRocketSimulationCalcs_Copy_eq01955806243614069371" src="https://github.com/user-attachments/assets/9fffbad5-5b13-4209-9a54-21281a272dae" /> = Rocket reference area (m)</p>
 
-<h2 id="22">Axial Loads Table Calculations</h2>
+<h2 id="7">Axial Loads Table Calculations</h2>
 <p>
 <b>Calculating Axial Inertial Load</b>
 </p>
 <p>Axial Acceleration</p>
 <p>
-<img src="OpenRocketSimulationCalcs_eq03005067658511029859.png" alt="$$a_x = \frac{(T - \Sigma F_{x,aero})}{m_{rocket}}$$" style="width:125px;height:33px;" /></p>
+<img width="188" height="50" alt="OpenRocketSimulationCalcs_Copy_eq03005067658511029859" src="https://github.com/user-attachments/assets/951e5ecb-f9c0-49e6-9de8-1a7e7c1927e6" /></p>
 <p>Where:</p>
 <p>
-<img src="OpenRocketSimulationCalcs_eq02773292069783016909.png" alt="$T$" style="width:11px;height:11px;" /> = Thrust at time t = max parameter value (N)</p>
+<img width="16" height="16" alt="OpenRocketSimulationCalcs_Copy_eq02773292069783016909" src="https://github.com/user-attachments/assets/47560c0f-909f-482e-b111-91e6ffadf4ab" /> = Thrust at row index time (N)</p>
 <p>
-<img src="OpenRocketSimulationCalcs_eq07675689013999866647.png" alt="$\Sigma F_{x,aero}$" style="width:48px;height:15px;" /> = Sum of all axial aerodynamic forces (N)</p>
+<img width="72" height="22" alt="OpenRocketSimulationCalcs_Copy_eq07675689013999866647" src="https://github.com/user-attachments/assets/a88574d5-11fc-47dd-94d2-0dffa2ede630" /> = Sum of all axial aerodynamic forces (N)</p>
 <p>
-<img src="OpenRocketSimulationCalcs_eq17733236153903925514.png" alt="$m_{rocket}$" style="width:41px;height:9px;" /> = Total rocket mass at time t = max parameter value (kg)</p>
-<pre class="codeinput">a_x = ((ORSimu.(<span class="string">"Thrust (N)"</span>)(rowindex)) - <span class="keyword">...</span>
-    sum(AxialLoads.(<span class="string">"Axial Air Load (N)"</span>))) / <span class="keyword">...</span>
-    ORSimu.(<span class="string">"Mass (kg)"</span>)(rowindex);
+<img width="62" height="14" alt="OpenRocketSimulationCalcs_Copy_eq17733236153903925514" src="https://github.com/user-attachments/assets/b648fe8a-2d4d-4b3e-b2a4-b2a565577fca" /> = Total rocket mass at row index time (kg)</p>
 
-AxialLoads{:,<span class="string">"Axial Inertial Load (N)"</span>} = AxialLoads{:,<span class="string">"Mass (kg)"</span>} * a_x;
-
-<span class="comment">% Inserting Thrust at max value into Motor Thrust Component Row</span>
-AxialLoads{AxialLoads.Component == <span class="string">"Motor Thrust"</span>,<span class="string">"Thrust (N)"</span>} = <span class="keyword">...</span>
-    ORSimu.(<span class="string">"Thrust (N)"</span>)(rowindex);
-</pre>
 <p>
 <b>Calculating Combined Axial Load</b>
 </p>
@@ -204,10 +160,7 @@ AxialLoads{AxialLoads.Component == <span class="string">"Motor Thrust"</span>,<s
 <p>Axial aerodynamic and inertial forces act in the same direction, while thrust acts in the opposite direction.</p>
 <p>
 <img width="331" height="22" alt="OpenRocketSimulationCalcs_Copy_eq16675476751245057247" src="https://github.com/user-attachments/assets/3daf260c-7a44-4c81-985b-d9cc84f17fba" /></p>
-<pre class="codeinput">AxialLoads{:,<span class="string">"Combined Load"</span>} = <span class="keyword">...</span>
-    AxialLoads{:,<span class="string">"Axial Air Load (N)"</span>} + <span class="keyword">...</span>
-    AxialLoads{:,<span class="string">"Axial Inertial Load (N)"</span>} - AxialLoads{:,<span class="string">"Thrust (N)"</span>};
-</pre>
+
 <p>
 <b>Calculating Running Axial Load</b>
 </p>
@@ -218,14 +171,8 @@ AxialLoads{AxialLoads.Component == <span class="string">"Motor Thrust"</span>,<s
         AxialLoads.(<span class="string">"Combined Load"</span>)(k);
 <span class="keyword">end</span>
 </pre>
-<h2 id="26">Axial Loads Table Print</h2>
-<pre class="codeinput">disp(<span class="string">'Axial Loads Table'</span>)
-disp(AxialLoads(:,[<span class="string">"Component"</span> <span class="string">"Mass (kg)"</span> <span class="string">"Force Application (m)"</span> <span class="keyword">...</span>
-    <span class="string">"Axial Inertial Load (N)"</span> <span class="string">"Axial Air Load (N)"</span>]))
-disp(<span class="string">'Continued...'</span>)
-disp(AxialLoads(:,[<span class="string">"Component"</span> <span class="string">"Thrust (N)"</span> <span class="string">"Combined Load"</span> <span class="keyword">...</span>
-    <span class="string">"Running Axial Load (N)"</span>]))
-</pre>
+<h2 id="8">Example Axial Loads Table Print</h2>
+<p>Calculations for Axial Loads are gathered in a table called "Axial Loads"</p>
 <pre class="codeoutput">Axial Loads Table
                              Component                             Mass (kg)    Force Application (m)    Axial Inertial Load (N)    Axial Air Load (N)
     ___________________________________________________________    _________    _____________________    _______________________    __________________
@@ -282,26 +229,22 @@ Continued...
 
 </pre>
 
-<h2 id="28">Shear Bending Loads Calculations</h2>
+<h2 id="9">Shear Bending Loads Calculations</h2>
 <p>
 <b>Calculating Normal Inertial Loads</b>
 </p>
 <p>Lateral Acceleration:</p>
 <p>
-<img src="OpenRocketSimulationCalcs_eq00429700576116896963.png" alt="$$a_y = \frac{\Sigma F_{y,aero}}{m_{rocket}}$$" style="width:84px;height:33px;" /></p>
+<img width="126" height="49" alt="OpenRocketSimulationCalcs_Copy_eq00429700576116896963" src="https://github.com/user-attachments/assets/f87a932e-fc3d-4a00-8bb4-6414ab57fa0a" /></p>
 <p>Where:</p>
 <p>
-<img src="OpenRocketSimulationCalcs_eq03460421346065895932.png" alt="$\Sigma F_{y,aero}$" style="width:48px;height:15px;" /> = Sum of all normal aerodynamic forces (N)</p>
+<img width="72" height="22" alt="OpenRocketSimulationCalcs_Copy_eq03460421346065895932" src="https://github.com/user-attachments/assets/4c00203b-3214-45a2-ac3b-c2d308b3ed54" /> = Sum of all normal aerodynamic forces (N)</p>
 <p>
-<img src="OpenRocketSimulationCalcs_eq17733236153903925514.png" alt="$m_{rocket}$" style="width:41px;height:9px;" /> = Total rocket mass at time t = max parameter value (kg)</p>
-<pre class="codeinput">a_y = sum(ShearBendingLoads.(<span class="string">"Normal Air Load (N)"</span>)) / <span class="keyword">...</span>
-    ORSimu.(<span class="string">"Mass (kg)"</span>)(rowindex);
-</pre>
+<img width="62" height="14" alt="OpenRocketSimulationCalcs_Copy_eq17733236153903925514" src="https://github.com/user-attachments/assets/270a5469-156e-4366-9d88-a644a0f7d5e8" /> = Total rocket mass at row index time (kg)</p>
+
 <p>
-<img src="OpenRocketSimulationCalcs_eq16418167290893286189.png" alt="$$F_{y,inertial} = a_y*m_i$$" style="width:117px;height:15px;" /></p>
-<pre class="codeinput">ShearBendingLoads{:,<span class="string">"Normal Inertial Load (N)"</span>} = <span class="keyword">...</span>
-    ShearBendingLoads{:,<span class="string">"Mass (kg)"</span>} * a_y;
-</pre>
+<img width="175" height="22" alt="OpenRocketSimulationCalcs_eq03622200072244550178" src="https://github.com/user-attachments/assets/ca00b351-1b63-457b-af65-11ad6f42783b" /></p>
+
 <p>
 <b>Calculating Rotational Inertial Load</b>
 </p>
@@ -332,13 +275,9 @@ ShearBendingLoads{:,<span class="string">"Rotational Inertial Load (N)"</span>} 
 </p>
 <p>Adds the forces acting in the same location</p>
 <p>
-<img src="OpenRocketSimulationCalcs_eq03704615971877663828.png" alt="$$F_{y,combined} = F_{y,aero} - F_{y,inertial} - F_R$$" style="width:226px;height:15px;" /></p>
+<img width="339" height="22" alt="OpenRocketSimulationCalcs_Copy_eq03704615971877663828" src="https://github.com/user-attachments/assets/69fd3e6d-b05d-422f-ba5b-b276c5cbfc90" /></p>
 <p>Inertial forces oppose aerodynamic forces, while rotational inertial forces direction depends on the direction of angular acceleration</p>
-<pre class="codeinput">ShearBendingLoads{:,<span class="string">"Combined Load"</span>} = ShearBendingLoads<span class="keyword">...</span>
-    {:,<span class="string">"Normal Air Load (N)"</span>} - ShearBendingLoads<span class="keyword">...</span>
-    {:,<span class="string">"Normal Inertial Load (N)"</span>} - ShearBendingLoads<span class="keyword">...</span>
-    {:,<span class="string">"Rotational Inertial Load (N)"</span>};
-</pre>
+
 <p>
 <b>Calculating Total Shear</b>
 </p>
@@ -357,17 +296,9 @@ ShearBendingLoads{:,<span class="string">"Rotational Inertial Load (N)"</span>} 
 cumtrapz(ShearBendingLoads{:,<span class="string">"Force Application (m)"</span>}, <span class="keyword">...</span>
 ShearBendingLoads{:,<span class="string">"Total Shear Load (N)"</span>});
 </pre>
-<h2 id="36">Shear &amp; Bending Moments Loads Table Print</h2>
-<pre class="codeinput">disp(<span class="string">'Shear &amp; Bending Moments Loads Table'</span>)
-disp(ShearBendingLoads(:,[<span class="string">"Component"</span> <span class="string">"Mass (kg)"</span> <span class="keyword">...</span>
-    <span class="string">"Force Application (m)"</span> <span class="string">"Normal Inertial Load (N)"</span>]))
-disp(<span class="string">'Continued...'</span>)
-disp(ShearBendingLoads(:,[<span class="string">"Component"</span> <span class="string">"Rotational Inertial Load (N)"</span> <span class="keyword">...</span>
-    <span class="string">"Normal Air Load (N)"</span> <span class="string">"Combined Load"</span>]))
-disp(<span class="string">'Continued...'</span>)
-disp(ShearBendingLoads(:,[<span class="string">"Component"</span> <span class="string">"Total Shear Load (N)"</span> <span class="keyword">...</span>
-    <span class="string">"Bending Moment (N m)"</span>]))
-</pre>
+<h2 id="10">Example Shear &amp; Bending Moments Loads Table </h2>
+<p>Shear and Bending Loads are gathered in a table called "ShearBendingLoads"</p>
+
 <pre class="codeoutput">Shear &amp; Bending Moments Loads Table
                              Component                             Mass (kg)    Force Application (m)    Normal Inertial Load (N)
     ___________________________________________________________    _________    _____________________    ________________________
@@ -447,7 +378,7 @@ Continued...
     "Rocket Tip"                                                        -0.053552                -0.040489     
 
 </pre>
-<h2 id="37">Plot Results</h2>
+<h2 id="11">Plot Results</h2>
 
 <img width="724" height="422" alt="OpenRocketSimulationCalcs_01" src="https://github.com/user-attachments/assets/64bee167-374c-4920-86f3-c5f688bd5f48" /> 
 <img width="724" height="422" alt="OpenRocketSimulationCalcs_02" src="https://github.com/user-attachments/assets/f2666118-81d8-4a20-8442-4ed39d1fe739" />
